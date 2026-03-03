@@ -44,7 +44,7 @@ def get_restaurants():
 
 @app.get('/restaurants/<int:restaurant_id>')
 def get_restaurant_by_id(restaurant_id):
-    restaurant = Restaurant.query.get(restaurant_id)
+    restaurant = db.session.get(Restaurant, restaurant_id)
     if not restaurant:
         return make_response({'error': 'Restaurant not found'}, 404)
 
@@ -64,7 +64,9 @@ def get_restaurant_by_id(restaurant_id):
                     'ingredients': restaurant_pizza.pizza.ingredients
                 }
             }
-            for restaurant_pizza in restaurant.restaurant_pizzas
+            for restaurant_pizza in sorted(
+                restaurant.restaurant_pizzas, key=lambda item: item.id
+            )
         ]
     }
     return make_response(restaurant_data, 200)
