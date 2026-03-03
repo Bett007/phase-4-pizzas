@@ -121,6 +121,17 @@ def create_restaurant_pizza():
     return make_response(response_data, 201)
 
 
+@app.delete('/restaurants/<int:restaurant_id>')
+def delete_restaurant(restaurant_id):
+    restaurant = db.session.get(Restaurant, restaurant_id)
+    if not restaurant:
+        return make_response({'error': 'Restaurant not found'}, 404)
+
+    db.session.delete(restaurant)
+    db.session.commit()
+    return make_response('', 204)
+
+
 if __name__ == '__main__':
     debug_enabled = os.environ.get("FLASK_DEBUG", "").lower() in ("1", "true")
     app.run(port=5555, debug=debug_enabled)
