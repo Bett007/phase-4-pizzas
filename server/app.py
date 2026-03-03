@@ -65,7 +65,11 @@ def get_pizzas():
 
 @app.post('/restaurant_pizzas')
 def create_restaurant_pizza():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
+    required_fields = {'price', 'pizza_id', 'restaurant_id'}
+    if not required_fields.issubset(data.keys()):
+        return make_response({'errors': ['validation errors']}, 400)
+
     try:
         restaurant_pizza = RestaurantPizza(
             price=data.get('price'),
