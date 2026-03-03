@@ -26,4 +26,5 @@ def index():
 
 
 if __name__ == '__main__':
-    app.run(port=5555, debug=True)
+    debug_enabled = os.environ.get("FLASK_DEBUG", "").lower() in ("1", "true")
+    app.run(port=5555, debug=debug_enabled)
