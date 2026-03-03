@@ -24,6 +24,16 @@ migrate = Migrate(app, db)
 db.init_app(app)
 
 
+@app.errorhandler(404)
+def handle_not_found(error):
+    return make_response({'error': 'Not found'}, 404)
+
+
+@app.errorhandler(400)
+def handle_bad_request(error):
+    return make_response({'errors': ['validation errors']}, 400)
+
+
 @app.route('/')
 def index():
     return '<h1>Code challenge</h1>'
