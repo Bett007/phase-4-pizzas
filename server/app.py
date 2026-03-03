@@ -42,6 +42,34 @@ def get_restaurants():
     return make_response(restaurant_data, 200)
 
 
+@app.get('/restaurants/<int:restaurant_id>')
+def get_restaurant_by_id(restaurant_id):
+    restaurant = Restaurant.query.get(restaurant_id)
+    if not restaurant:
+        return make_response({'error': 'Restaurant not found'}, 404)
+
+    restaurant_data = {
+        'id': restaurant.id,
+        'name': restaurant.name,
+        'address': restaurant.address,
+        'restaurant_pizzas': [
+            {
+                'id': restaurant_pizza.id,
+                'price': restaurant_pizza.price,
+                'pizza_id': restaurant_pizza.pizza_id,
+                'restaurant_id': restaurant_pizza.restaurant_id,
+                'pizza': {
+                    'id': restaurant_pizza.pizza.id,
+                    'name': restaurant_pizza.pizza.name,
+                    'ingredients': restaurant_pizza.pizza.ingredients
+                }
+            }
+            for restaurant_pizza in restaurant.restaurant_pizzas
+        ]
+    }
+    return make_response(restaurant_data, 200)
+
+
 if __name__ == '__main__':
     debug_enabled = os.environ.get("FLASK_DEBUG", "").lower() in ("1", "true")
     app.run(port=5555, debug=debug_enabled)
