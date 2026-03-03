@@ -30,6 +30,26 @@ class Restaurant(db.Model, SerializerMixin):
     def __repr__(self):
         return f'<Restaurant {self.name}>'
 
+    def to_summary_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'address': self.address
+        }
+
+    def to_details_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'address': self.address,
+            'restaurant_pizzas': [
+                restaurant_pizza.to_dict_with_pizza()
+                for restaurant_pizza in sorted(
+                    self.restaurant_pizzas, key=lambda item: item.id
+                )
+            ]
+        }
+
 
 class Pizza(db.Model, SerializerMixin):
     __tablename__ = 'pizzas'
@@ -48,6 +68,13 @@ class Pizza(db.Model, SerializerMixin):
 
     def __repr__(self):
         return f'<Pizza {self.name}, {self.ingredients}>'
+
+    def to_summary_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'ingredients': self.ingredients
+        }
 
 
 class RestaurantPizza(db.Model, SerializerMixin):
@@ -86,3 +113,17 @@ class RestaurantPizza(db.Model, SerializerMixin):
 
     def __repr__(self):
         return f'<RestaurantPizza ${self.price}>'
+
+    def to_dict_with_pizza(self):
+        return {
+            'id': self.id,
+            'price': self.price,
+            'pizza_id': self.pizza_id,
+            'restaurant_id': self.restaurant_id,
+            'pizza': self.pizza.to_summary_dict()
+        }
+
+    def to_dict_with_relationships(self):
+        payload = self.to_dict_with_pizza()
+        payload['restaurant'] = self.restaurant.to_summary_dict()
+        return payload
