@@ -86,6 +86,36 @@ def get_pizzas():
     return make_response(pizza_data, 200)
 
 
+@app.post('/restaurant_pizzas')
+def create_restaurant_pizza():
+    data = request.get_json()
+    restaurant_pizza = RestaurantPizza(
+        price=data.get('price'),
+        pizza_id=data.get('pizza_id'),
+        restaurant_id=data.get('restaurant_id')
+    )
+    db.session.add(restaurant_pizza)
+    db.session.commit()
+
+    response_data = {
+        'id': restaurant_pizza.id,
+        'price': restaurant_pizza.price,
+        'pizza_id': restaurant_pizza.pizza_id,
+        'restaurant_id': restaurant_pizza.restaurant_id,
+        'pizza': {
+            'id': restaurant_pizza.pizza.id,
+            'name': restaurant_pizza.pizza.name,
+            'ingredients': restaurant_pizza.pizza.ingredients
+        },
+        'restaurant': {
+            'id': restaurant_pizza.restaurant.id,
+            'name': restaurant_pizza.restaurant.name,
+            'address': restaurant_pizza.restaurant.address
+        }
+    }
+    return make_response(response_data, 201)
+
+
 if __name__ == '__main__':
     debug_enabled = os.environ.get("FLASK_DEBUG", "").lower() in ("1", "true")
     app.run(port=5555, debug=debug_enabled)
