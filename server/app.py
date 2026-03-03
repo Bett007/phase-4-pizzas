@@ -70,6 +70,20 @@ def get_restaurant_by_id(restaurant_id):
     return make_response(restaurant_data, 200)
 
 
+@app.get('/pizzas')
+def get_pizzas():
+    pizzas = Pizza.query.all()
+    pizza_data = [
+        {
+            'id': pizza.id,
+            'name': pizza.name,
+            'ingredients': pizza.ingredients
+        }
+        for pizza in pizzas
+    ]
+    return make_response(pizza_data, 200)
+
+
 if __name__ == '__main__':
     debug_enabled = os.environ.get("FLASK_DEBUG", "").lower() in ("1", "true")
     app.run(port=5555, debug=debug_enabled)
