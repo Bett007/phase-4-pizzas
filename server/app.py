@@ -4,6 +4,7 @@ from models import db, Restaurant, RestaurantPizza, Pizza
 from flask_migrate import Migrate
 from flask import Flask, request, make_response
 from flask_restful import Api, Resource
+from sqlalchemy.exc import IntegrityError
 import os
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -89,13 +90,17 @@ def get_pizzas():
 @app.post('/restaurant_pizzas')
 def create_restaurant_pizza():
     data = request.get_json()
-    restaurant_pizza = RestaurantPizza(
-        price=data.get('price'),
-        pizza_id=data.get('pizza_id'),
-        restaurant_id=data.get('restaurant_id')
-    )
-    db.session.add(restaurant_pizza)
-    db.session.commit()
+    try:
+        restaurant_pizza = RestaurantPizza(
+            price=data.get('price'),
+            pizza_id=data.get('pizza_id'),
+            restaurant_id=data.get('restaurant_id')
+        )
+        db.session.add(restaurant_pizza)
+        db.session.commit()
+    except (ValueError, IntegrityError):
+        db.session.rollback()
+        return make_response({'errors': ['validation errors']}, 400)
 
     response_data = {
         'id': restaurant_pizza.id,
